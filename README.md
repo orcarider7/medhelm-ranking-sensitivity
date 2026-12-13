@@ -2,6 +2,10 @@
 
 MedHELM appeared in *Nature Medicine* on 20 January 2026. Its Table 1 reports a mean win rate of 0.66 for each of the two leading models, DeepSeek R1 and o3-mini. The authors' paper-specific score file gives 0.662 and 0.660. Recomputing pairwise wins from all 37 benchmark columns and leaving out one benchmark at a time, **DeepSeek R1 leads in 17 of 37 omissions and o3-mini leads in the other 20** under half credit for ties. Both models refer to the versions in the paper. [Original study, Table 1](https://doi.org/10.1038/s41591-025-04151-2) · [Authors' analysis code and data](https://github.com/som-shahlab/medhelm) · [Score file](https://github.com/som-shahlab/medhelm/blob/main/data/leaderboard.csv)
 
+## Why examine a near tie?
+
+A reader who uses an aggregate rank to compare models needs to know how much it depends on the benchmark mix. This matters when two reported means agree to two decimal places and the benchmark suite includes tasks with different evaluation procedures. Maier-Hein et al. demonstrated sensitivity to ranking choices in biomedical image-analysis competitions. The present calculation applies a specific perturbation to the published MedHELM table. It asks how often the ordering changes after one column is excluded and whether changes survive alternate tie conventions. One column is the unit of omission. The counts describe the released score table and carry no inference about clinical outcomes. [Maier-Hein et al., biomedical challenge ranking sensitivity](https://doi.org/10.1038/s41467-018-07619-7)
+
 ## Calculation
 
 On each benchmark, compare each of the nine models to its eight opponents using the publicly displayed decimal scores. Award one point per higher score and half a point per tie. Average over all opponents and all benchmarks. This gives each benchmark the same weight regardless of its number of examples and avoids averaging raw metrics with different scales. On all 37 benchmarks the two leaders receive 392/592 and 391/592, respectively, in half-point units. Omitting MedCalc-Bench gives 376/576 and 377/576, flipping the order. Omitting CLEAR gives 378/576 and 375/576, retaining it.
