@@ -45,6 +45,10 @@ def analyze(data):
         differences = [scores[left][c] - scores[right][c] for c in cols]
         counts = (sum(d > 0 for d in differences), differences.count(0),
                   sum(d < 0 for d in differences))
+        expected_counts = {"All": (20, 2, 15), "Jury Score": (10, 0, 3),
+                           "Other metrics": (10, 2, 12)}
+        if counts != expected_counts[group]:
+            raise ValueError(f"Unexpected head-to-head counts: {group}")
         print(f"{group}: {left} wins/ties/losses against {right} = {counts}")
 
     for tie_points in (0, 1, 2):
@@ -54,6 +58,18 @@ def analyze(data):
         for omitted in columns:
             reduced = {name: totals[name] - p[omitted] for name, p in points.items()}
             leaders[tuple(sorted(m for m, v in reduced.items() if v == max(reduced.values())))] += 1
+        expected_leaders = {
+            0: Counter({(left,): 15, (right,): 20, tuple(sorted(PAIR)): 2}),
+            1: Counter({(left,): 17, (right,): 20}),
+            2: Counter({(left,): 17, (right,): 12, tuple(sorted(PAIR)): 8}),
+        }
+        if leaders != expected_leaders[tie_points]:
+            raise ValueError("Unexpected leave-one-out leaders")
+        if tie_points == 1:
+            for prefix, expected in (("MedCalc-Bench", (376, 377)), ("CLEAR", (378, 375))):
+                matches = [c for c in columns if c.startswith(prefix)]
+                if len(matches) != 1 or tuple(totals[n] - points[n][matches[0]] for n in PAIR) != expected:
+                    raise ValueError(f"Unexpected named omission: {prefix}")
         print(f"Win credit for ties = {tie_points}/2; leave-one-out leaders:")
         for names, times in sorted(leaders.items()):
             print(f"  {times:2}   {' and '.join(names)}")
